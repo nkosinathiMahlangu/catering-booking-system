@@ -20,4 +20,17 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
      * Only PENDING and CONFIRMED bookings count toward the cap; CANCELLED ones are excluded.
      */
     long countByEventDateAndStatusIn(LocalDate eventDate, List<BookingStatus> statuses);
+
+    /** Returns all bookings with the given status. */
+    List<Booking> findByStatus(BookingStatus status);
+
+    /** Returns all bookings with the given status, ordered by event date ascending. */
+    List<Booking> findByStatusOrderByEventDateAsc(BookingStatus status);
+
+    /**
+     * Returns upcoming bookings: those whose event date is today or later and whose
+     * status is one of the supplied active statuses, ordered by event date ascending.
+     */
+    List<Booking> findByEventDateGreaterThanEqualAndStatusInOrderByEventDateAsc(
+            LocalDate date, List<BookingStatus> statuses);
 }

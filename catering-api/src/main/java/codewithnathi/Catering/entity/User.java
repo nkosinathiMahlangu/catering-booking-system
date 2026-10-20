@@ -38,6 +38,19 @@ public class User {
 
     private String surname;
 
+    /** Street address — geocoded once at registration or profile update. Nullable for now. */
+    private String address;
+
+    private String city;
+
+    private String province;
+
+    /** Latitude of the user's stored address, populated by the geocoding service. */
+    private Double latitude;
+
+    /** Longitude of the user's stored address, populated by the geocoding service. */
+    private Double longitude;
+
     @Enumerated(EnumType.STRING)
     private Role role;
 

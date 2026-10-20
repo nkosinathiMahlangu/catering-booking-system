@@ -23,7 +23,9 @@ public class BookingResponse {
     private int numberOfGuests;
     private BigDecimal totalPrice;
     private BigDecimal transportCost;
+    private BigDecimal transportFee;
     private Double distanceKm;
+    private Double distanceFromVenue;
     private String status;
     private LocalDate cancellationDate;
     private LocalDateTime createdAt;

@@ -4,6 +4,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.client.RestClient;
 
 /**
  * General application beans that must live outside {@link SecurityConfig}.
@@ -30,5 +31,18 @@ public class AppConfig {
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
+    }
+
+    /**
+     * Shared {@link RestClient} used by
+     * {@link codewithnathi.Catering.service.GeocodingService} to call the
+     * external Nominatim geocoding API. Per-request headers (such as the
+     * mandatory User-Agent) are applied at call time by the service.
+     *
+     * @return a default RestClient instance
+     */
+    @Bean
+    public RestClient restClient() {
+        return RestClient.create();
     }
 }

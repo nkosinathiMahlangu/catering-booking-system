@@ -26,5 +26,24 @@ public class BookingRequest {
     @Min(1)
     private int numberOfGuests;
 
+    /** Optional venue address line. If blank, the user's stored address is used. */
+    private String venueAddress;
+
+    /** Optional venue city. */
+    private String venueCity;
+
+    /** Optional venue province. */
+    private String venueProvince;
+
+    /**
+     * Optional manual distance override (km). Fallback precedence in
+     * {@code BookingService.createBooking}:
+     * <ol>
+     *   <li>If venue address fields are supplied, geocode them.</li>
+     *   <li>Else if the user has stored coordinates, use those.</li>
+     *   <li>Else if this {@code distanceKm} is supplied, use it directly
+     *       (lets tests run without hitting the geocoding API).</li>
+     * </ol>
+     */
     private Double distanceKm;
 }

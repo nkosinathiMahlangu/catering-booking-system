@@ -47,6 +47,21 @@ public class Booking {
 
     private Double distanceKm;
 
+    /**
+     * Transport fee charged for this booking: R25 per km beyond the free 15 km radius,
+     * otherwise R0. This is the preferred field going forward; {@link #transportCost}
+     * is kept in sync for backward compatibility.
+     */
+    @Column(precision = 10, scale = 2)
+    private BigDecimal transportFee;
+
+    /**
+     * Great-circle distance (km) between the caterer's base location and the event venue,
+     * computed via the Haversine formula and stored after geocoding. Preferred over the
+     * legacy {@link #distanceKm} field.
+     */
+    private Double distanceFromVenue;
+
     @Enumerated(EnumType.STRING)
     private BookingStatus status;
 

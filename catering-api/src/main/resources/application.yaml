@@ -28,6 +28,11 @@ spring:
 server:
   port: 8080
 
+app:
+  geocoding:
+    base-url: https://nominatim.openstreetmap.org/search
+    user-agent: CateringBookingSystem/1.0 (contact: admin@catering.local)
+
 jwt:
   secret: ${JWT_SECRET}
   expiration: ${JWT_EXPIRATION:86400000}

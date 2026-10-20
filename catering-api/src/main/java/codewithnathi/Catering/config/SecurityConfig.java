@@ -115,8 +115,10 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/packages/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/packages/**").hasRole("ADMIN")
 
-                        // Admin management endpoints
-                        .requestMatchers(HttpMethod.GET, "/api/admin/**").hasRole("ADMIN")
+                        // Admin management endpoints (all HTTP methods, e.g. GET dashboards
+                        // and PUT business-settings) are ADMIN-only. Method-level @PreAuthorize
+                        // on AdminController provides defence in depth.
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
 
                         // Everything else under /api/** requires a valid token
                         .anyRequest().authenticated()

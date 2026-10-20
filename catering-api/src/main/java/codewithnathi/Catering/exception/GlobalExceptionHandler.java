@@ -49,6 +49,17 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * Handles a geocoding lookup that fails to resolve an address. This is our
+     * address-validation signal: an address the provider cannot locate is rejected.
+     *
+     * @return 400 Bad Request with the exception's message
+     */
+    @ExceptionHandler(AddressNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleAddressNotFound(AddressNotFoundException ex) {
+        return buildError(HttpStatus.BAD_REQUEST, ex.getMessage());
+    }
+
+    /**
      * Handles Spring Security's UsernameNotFoundException which is thrown when a user
      * account cannot be found during authentication flows such as OTP verification or
      * password reset (verify-otp, reset-password endpoints).
