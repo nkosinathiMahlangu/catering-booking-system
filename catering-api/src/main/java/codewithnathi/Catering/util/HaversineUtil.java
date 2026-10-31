@@ -5,7 +5,7 @@ package codewithnathi.Catering.util;
  * coordinates using the Haversine formula.
  * <p>
  * Used to determine how far an event venue is from the caterer's base location
- * so that the transport fee (R25/km beyond 15 km) can be calculated.
+ * so that the transport fee (configured in the business settings) can be calculated.
  * </p>
  */
 public final class HaversineUtil {

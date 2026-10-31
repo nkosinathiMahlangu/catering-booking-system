@@ -24,6 +24,8 @@ public class BusinessSettingsResponse {
     private String province;
     private Double latitude;
     private Double longitude;
+    private Double freeRadiusKm;
+    private java.math.BigDecimal transportRatePerKm;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

@@ -5,6 +5,7 @@ import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
@@ -41,6 +42,29 @@ public class BusinessSettings {
 
     /** Longitude of the caterer's base location (geocoded origin for distance calc). */
     private Double longitude;
+
+    /** Distance in km from the base location that is free of transport charges. */
+    private Double freeRadiusKm;
+
+    /** Transport rate (Rand) charged per km beyond {@link #freeRadiusKm}. */
+    @Column(precision = 10, scale = 2)
+    private BigDecimal transportRatePerKm;
+
+    /** Default free radius used when none has been stored yet (e.g. rows created before this field existed). */
+    public static final double DEFAULT_FREE_RADIUS_KM = 15.0;
+
+    /** Default per-km rate used when none has been stored yet. */
+    public static final BigDecimal DEFAULT_RATE_PER_KM = BigDecimal.valueOf(25);
+
+    /** @return the stored free radius, or the default when unset */
+    public double effectiveFreeRadiusKm() {
+        return freeRadiusKm != null ? freeRadiusKm : DEFAULT_FREE_RADIUS_KM;
+    }
+
+    /** @return the stored per-km rate, or the default when unset */
+    public BigDecimal effectiveRatePerKm() {
+        return transportRatePerKm != null ? transportRatePerKm : DEFAULT_RATE_PER_KM;
+    }
 
     @CreationTimestamp
     @Column(updatable = false)

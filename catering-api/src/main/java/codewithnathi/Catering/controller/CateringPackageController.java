@@ -1,5 +1,6 @@
 package codewithnathi.Catering.controller;
 
+import codewithnathi.Catering.dto.MessageResponse;
 import codewithnathi.Catering.dto.PackageRequest;
 import codewithnathi.Catering.dto.PackageResponse;
 import codewithnathi.Catering.service.CateringPackageService;
@@ -100,12 +101,13 @@ public class CateringPackageController {
      * The row is preserved in the database; it is simply hidden from public listings.
      *
      * @param id the id of the package to deactivate
-     * @return 204 No Content on success, or 404 if not found
+     * @return 200 OK with a confirmation message, or 404 if not found
      */
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<Void> deactivatePackage(@PathVariable Long id) {
-        packageService.deactivatePackage(id);
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<MessageResponse> deactivatePackage(@PathVariable Long id) {
+        String packageName = packageService.deactivatePackage(id);
+        return ResponseEntity.ok(new MessageResponse(
+                "Package '" + packageName + "' (id " + id + ") has been deleted."));
     }
 }

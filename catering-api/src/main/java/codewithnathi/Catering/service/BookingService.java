@@ -48,12 +48,6 @@ public class BookingService {
     private final BusinessSettingsRepository businessSettingsRepository;
     private final GeocodingService geocodingService;
 
-    /** Free transport radius in km; distance beyond this is charged. */
-    private static final double FREE_RADIUS_KM = 15.0;
-
-    /** Transport rate charged per km beyond the free radius. */
-    private static final BigDecimal TRANSPORT_RATE_PER_KM = BigDecimal.valueOf(25);
-
     /**
      * Creates a new booking for the authenticated user.
      * <p>
@@ -62,7 +56,8 @@ public class BookingService {
      *   <li>Package must be active.</li>
      *   <li>Event date must be at least 5 days from today.</li>
      *   <li>No more than 3 PENDING/CONFIRMED bookings on the same event date.</li>
-     *   <li>Transport fee of R25/km is added for every km beyond 15 km, where the
+     *   <li>Transport fee (rate per km beyond the free radius, both configured in the
+     *       business settings) is added, where the
      *       distance is the Haversine distance between the caterer's configured base
      *       location and the geocoded event venue.</li>
      * </ol>
@@ -102,14 +97,21 @@ public class BookingService {
         }
 
         // 5. Determine the distance from the caterer's base location to the venue.
-        double distanceFromVenue = resolveDistanceFromVenue(req, user);
+        // The caterer's base location and transport pricing live in the database,
+        // so the admin can change them without a redeploy.
+        BusinessSettings business = businessSettingsRepository.findSingle()
+                .orElseThrow(() -> new BookingNotAllowedException(
+                        "Business location is not configured. Please contact the caterer."));
+        double distanceFromVenue = resolveDistanceFromVenue(req, user, business);
 
-        // 6. Calculate transport fee: R25/km for every km beyond the free 15 km radius.
-        //    This models the caterer's travel-cost recovery policy.
+        // 6. Calculate transport fee: rate per km for every km beyond the free radius,
+        //    both read from the business settings. The resulting fee is stored on the
+        //    booking, so later price changes never alter existing bookings.
+        double freeRadiusKm = business.effectiveFreeRadiusKm();
         BigDecimal transportFee = BigDecimal.ZERO;
-        if (distanceFromVenue > FREE_RADIUS_KM) {
-            transportFee = BigDecimal.valueOf((distanceFromVenue - FREE_RADIUS_KM))
-                    .multiply(TRANSPORT_RATE_PER_KM)
+        if (distanceFromVenue > freeRadiusKm) {
+            transportFee = BigDecimal.valueOf((distanceFromVenue - freeRadiusKm))
+                    .multiply(business.effectiveRatePerKm())
                     .setScale(2, RoundingMode.HALF_UP);
         }
 
@@ -320,11 +322,8 @@ public class BookingService {
      * @throws BookingNotAllowedException if the business location is not configured
      *                                    or no venue location can be determined
      */
-    private double resolveDistanceFromVenue(BookingRequest req, User user) {
-        // The caterer's base location is the origin of every distance calculation.
-        BusinessSettings business = businessSettingsRepository.findSingle()
-                .orElseThrow(() -> new BookingNotAllowedException(
-                        "Business location is not configured. Please contact the caterer."));
+    private double resolveDistanceFromVenue(BookingRequest req, User user, BusinessSettings business) {
+        // The caterer's base location (business) is the origin of every distance calculation.
 
         // 1. Venue address supplied on the request → geocode it.
         if (StringUtils.hasText(req.getVenueAddress())

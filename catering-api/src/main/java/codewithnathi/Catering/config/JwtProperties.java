@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 /**
  * Binds JWT configuration values from application.yaml (prefix: jwt).
  * <p>
- * {@code jwt.secret}     — Base64-encoded HMAC-SHA256 signing key (injected from env JWT_SECRET).
+ * {@code jwt.secret}     — HMAC-SHA256 signing secret, at least 32 characters (env JWT_SECRET).
  * {@code jwt.expiration} — Token lifetime in milliseconds (default 86400000 = 24 h).
  * </p>
  */
@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component;
 @Data
 public class JwtProperties {
 
-    /** Base64-encoded secret used to sign and verify JWT tokens. */
+    /** Secret used to sign and verify JWT tokens (at least 32 characters). */
     private String secret;
 
     /** Token validity duration in milliseconds. */

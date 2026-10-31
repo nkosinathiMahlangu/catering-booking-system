@@ -37,24 +37,14 @@ public class AuthService {
     private final UserRepository userRepository;
 
     /**
-     * Registers a new user and returns an {@link AuthResponse} containing a JWT,
-     * so the client is immediately signed in after successful registration.
+     * Registers a new user. Deliberately does not issue a JWT: the user must go
+     * through {@link #login} afterwards.
      *
      * @param req registration payload (email, password, name, surname)
-     * @return an {@link AuthResponse} with token, email, role, and name
      * @throws IllegalArgumentException if the email is taken or the password fails validation
      */
-    public AuthResponse register(RegisterRequest req) {
-        User user = userService.register(req);
-        // Wrap the entity in UserPrincipal so JwtUtil can call getUsername() on it
-        UserPrincipal principal = new UserPrincipal(user);
-        String token = jwtUtil.generateToken(principal);
-        return AuthResponse.builder()
-                .token(token)
-                .email(user.getEmail())
-                .role(user.getRole().name())
-                .name(user.getName())
-                .build();
+    public void register(RegisterRequest req) {
+        userService.register(req);
     }
 
     /**
@@ -120,13 +110,7 @@ public class AuthService {
         User user = userRepository.findByEmail(req.getEmail())
                 .orElseThrow(() -> new UsernameNotFoundException("User not found with email: " + req.getEmail()));
 
-        // Reject if OTP was never set or its 2-minute window has passed
-        if (user.getOtpExpiry() == null || LocalDateTime.now().isAfter(user.getOtpExpiry())) {
-            throw new IllegalArgumentException("OTP has expired. Please request a new one.");
-        }
-
-        if (!userService.hashOtp(req.getOtpCode()).equals(user.getResetOtpCode())) {
-            throw new IllegalArgumentException("Invalid OTP code.");
-        }
+        // Expiry, correctness and the wrong-guess limit are all handled in one place
+        userService.assertOtpValid(user, req.getOtpCode());
     }
 }

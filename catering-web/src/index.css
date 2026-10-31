@@ -177,3 +177,38 @@ th { background: var(--bg-blue-grey); color: var(--blue); }
   .card { box-shadow: none; border: none; }
   .section { padding: 0; }
 }
+
+/* ---------- Brand logo (image) ---------- */
+.logo { display: inline-flex; align-items: center; }
+.logo-img { display: block; height: 46px; width: auto; }
+@media (max-width: 600px) { .logo-img { height: 38px; } }
+
+/* ---------- Contact details (footer + contact page) ---------- */
+.footer-address, .contact-address { font-style: normal; display: flex; flex-direction: column; margin-bottom: 0.75rem; }
+.contact-address { margin-bottom: 1rem; color: var(--text); }
+.contact-link { color: var(--blue); font-weight: 700; font-size: 1.15rem; text-decoration: none; }
+.contact-link:hover { color: var(--orange-dark); text-decoration: underline; }
+.contact-cta { margin-top: 2rem; }
+
+/* ---------- Password field, eye toggle and live rule checklist ---------- */
+.field { display: flex; flex-direction: column; gap: 0.25rem; }
+.field > label { font-weight: 600; font-size: 0.95rem; }
+.pw-field { position: relative; display: flex; }
+.pw-field input { flex: 1; padding-right: 2.8rem; }
+.pw-toggle { position: absolute; right: 0.35rem; top: 50%; transform: translateY(-50%); display: flex; align-items: center; justify-content: center; width: 2.2rem; height: 2.2rem; padding: 0; background: transparent; border: none; border-radius: var(--radius); color: var(--grey-mid); cursor: pointer; }
+.pw-toggle:hover { color: var(--blue); }
+
+.rule-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.875rem; }
+.rule { display: flex; align-items: center; gap: 0.55rem; color: var(--grey-mid); }
+.rule-dot { flex: none; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--border); transition: background 0.15s; }
+.rule.met { color: var(--success); }
+.rule.met .rule-dot { background: var(--success); }
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+/* Inline error line under a field; collapses when empty */
+.field-error { margin: 0; font-size: 0.875rem; font-weight: 600; color: var(--danger); }
+.field-error:empty { display: none; }
+
+/* Green tick shown when the confirm password matches */
+.match-ok { margin: 0; display: flex; align-items: center; color: var(--success); }

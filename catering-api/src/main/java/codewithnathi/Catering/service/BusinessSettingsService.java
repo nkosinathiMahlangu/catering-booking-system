@@ -2,6 +2,7 @@ package codewithnathi.Catering.service;
 
 import codewithnathi.Catering.dto.BusinessSettingsRequest;
 import codewithnathi.Catering.dto.BusinessSettingsResponse;
+import codewithnathi.Catering.dto.TransportSettingsRequest;
 import codewithnathi.Catering.entity.BusinessSettings;
 import codewithnathi.Catering.repository.BusinessSettingsRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -67,6 +68,24 @@ public class BusinessSettingsService {
         return toResponse(settings);
     }
 
+    /**
+     * Updates only the transport pricing rules (free radius and per-km rate).
+     * The address and coordinates are left untouched.
+     *
+     * @param req the new transport settings
+     * @return the saved settings
+     * @throws EntityNotFoundException if the business location has not been configured yet
+     */
+    @Transactional
+    public BusinessSettingsResponse updateTransportSettings(TransportSettingsRequest req) {
+        BusinessSettings settings = businessSettingsRepository.findSingle()
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Business settings have not been configured yet. Set the business location first."));
+        settings.setFreeRadiusKm(req.getFreeRadiusKm());
+        settings.setTransportRatePerKm(req.getTransportRatePerKm());
+        return toResponse(businessSettingsRepository.save(settings));
+    }
+
     // ── Helpers ────────────────────────────────────────────────────────────────
 
     private String buildAddress(String address, String city, String province) {
@@ -84,6 +103,8 @@ public class BusinessSettingsService {
                 .province(settings.getProvince())
                 .latitude(settings.getLatitude())
                 .longitude(settings.getLongitude())
+                .freeRadiusKm(settings.effectiveFreeRadiusKm())
+                .transportRatePerKm(settings.effectiveRatePerKm())
                 .createdAt(settings.getCreatedAt())
                 .updatedAt(settings.getUpdatedAt())
                 .build();

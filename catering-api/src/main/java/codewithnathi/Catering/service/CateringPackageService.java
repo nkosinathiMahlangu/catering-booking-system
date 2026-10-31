@@ -58,7 +58,7 @@ public class CateringPackageService {
      */
     public PackageResponse getPackage(Long id) {
         CateringPackage pkg = cateringPackageRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Catering package not found with id: " + id));
+                .orElseThrow(() -> packageNotFound(id));
         return mapToResponse(pkg);
     }
 
@@ -90,7 +90,7 @@ public class CateringPackageService {
      */
     public PackageResponse updatePackage(Long id, PackageRequest req) {
         CateringPackage pkg = cateringPackageRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Catering package not found with id: " + id));
+                .orElseThrow(() -> packageNotFound(id));
 
         pkg.setPackageName(req.getPackageName());
         pkg.setMealTypes(req.getMealTypes());
@@ -106,13 +106,20 @@ public class CateringPackageService {
      * The row is retained in the database; it simply no longer appears in public listings.
      *
      * @param id the id of the package to deactivate
+     * @return the name of the deactivated package, for the confirmation message
      * @throws EntityNotFoundException if no package exists with the given id
      */
-    public void deactivatePackage(Long id) {
+    public String deactivatePackage(Long id) {
         CateringPackage pkg = cateringPackageRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Catering package not found with id: " + id));
+                .orElseThrow(() -> packageNotFound(id));
         pkg.setActive(false);
         cateringPackageRepository.save(pkg);
+        return pkg.getPackageName();
+    }
+
+    /** Builds the standard "invalid package id" error used by every lookup (handled as 404). */
+    private EntityNotFoundException packageNotFound(Long id) {
+        return new EntityNotFoundException("Invalid package id: " + id + ". No package exists with this id.");
     }
 
     /**

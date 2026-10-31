@@ -1,36 +1,52 @@
 package codewithnathi.Catering.config;
 
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
+import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
 
 /**
  * Utility for generating and validating JWT tokens using JJWT 0.12.x.
  * <p>
  * All tokens are signed with HMAC-SHA256. The signing key is derived from
- * the Base64-encoded secret in {@link JwtProperties}.
+ * the raw secret string in {@link JwtProperties}.
  * </p>
  */
 @Component
 @RequiredArgsConstructor
 public class JwtUtil {
 
+    /** HMAC-SHA256 needs a key of at least 256 bits (32 bytes). */
+    private static final int MIN_SECRET_BYTES = 32;
+
     private final JwtProperties jwtProperties;
 
     /**
-     * Derives the HMAC-SHA256 signing key from the Base64-encoded secret.
-     * The key is reconstructed on each call; caching is intentionally avoided
-     * to simplify rotation if the secret changes.
+     * Fails fast at startup if the secret is missing or too short, rather than
+     * failing on the first login/registration with an obscure signing error.
+     */
+    @PostConstruct
+    void validateSecret() {
+        String secret = jwtProperties.getSecret();
+        if (secret == null || secret.getBytes(StandardCharsets.UTF_8).length < MIN_SECRET_BYTES) {
+            throw new IllegalStateException(
+                    "JWT_SECRET must be set and at least " + MIN_SECRET_BYTES + " characters long.");
+        }
+    }
+
+    /**
+     * Derives the HMAC-SHA256 signing key from the secret's raw UTF-8 bytes.
+     * The secret is used as-is (not Base64-decoded), so any string of 32+ characters
+     * works. Rebuilt on each call to keep rotation simple.
      */
     private SecretKey getSigningKey() {
-        byte[] keyBytes = Decoders.BASE64.decode(jwtProperties.getSecret());
-        return Keys.hmacShaKeyFor(keyBytes);
+        return Keys.hmacShaKeyFor(jwtProperties.getSecret().getBytes(StandardCharsets.UTF_8));
     }
 
     /**

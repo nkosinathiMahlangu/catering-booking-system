@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
  * Externalised configuration for the geocoding integration, bound from the
  * {@code app.geocoding.*} block in application.yaml.
  * <p>
- * Keeping the base URL and User-Agent in configuration avoids hardcoding them
+ * Keeping URLs, keys and the User-Agent in configuration avoids hardcoding them
  * in {@link codewithnathi.Catering.service.GeocodingService}.
  * </p>
  */
@@ -24,6 +24,15 @@ public class GeocodingProperties {
      */
     private String userAgent;
 
+    /** Base URL of the Google Geocoding API. */
+    private String googleUrl = "https://maps.googleapis.com/maps/api/geocode/json";
+
+    /**
+     * Google Geocoding API key. When blank, Google is skipped and only Nominatim is used.
+     * Supplied through the GOOGLE_MAPS_API_KEY environment variable, never committed.
+     */
+    private String googleApiKey;
+
     public String getBaseUrl() {
         return baseUrl;
     }
@@ -38,5 +47,21 @@ public class GeocodingProperties {
 
     public void setUserAgent(String userAgent) {
         this.userAgent = userAgent;
+    }
+
+    public String getGoogleUrl() {
+        return googleUrl;
+    }
+
+    public void setGoogleUrl(String googleUrl) {
+        this.googleUrl = googleUrl;
+    }
+
+    public String getGoogleApiKey() {
+        return googleApiKey;
+    }
+
+    public void setGoogleApiKey(String googleApiKey) {
+        this.googleApiKey = googleApiKey;
     }
 }

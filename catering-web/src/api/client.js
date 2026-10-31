@@ -1,3 +1,4 @@
+import axios from 'axios'
 import { getStoredAuth } from '../auth/storage'
 
 // Empty by default so calls are relative (/api/...) and go through the Vite proxy.
@@ -9,6 +10,7 @@ export function setUnauthorizedHandler(fn) {
   unauthorizedHandler = fn
 }
 
+// Every failed call surfaces as an ApiError, so pages never deal with axios errors directly.
 export class ApiError extends Error {
   constructor(message, status, fieldErrors) {
     super(message)
@@ -18,50 +20,51 @@ export class ApiError extends Error {
   }
 }
 
-async function request(method, path, body) {
+const http = axios.create({
+  baseURL: BASE,
+  headers: { 'Content-Type': 'application/json' },
+  timeout: 30000,
+})
+
+// Attach the JWT to every request when the user is logged in.
+http.interceptors.request.use((config) => {
   const token = getStoredAuth()?.token
-  const headers = {}
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
-  if (token) headers.Authorization = `Bearer ${token}`
+  if (token) config.headers.Authorization = `Bearer ${token}`
+  return config
+})
 
-  let res
-  try {
-    res = await fetch(`${BASE}${path}`, {
-      method,
-      headers,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
-    })
-  } catch {
-    throw new ApiError('Cannot reach the server. Is the backend running on port 8080?', 0)
-  }
-
-  // 204 / empty bodies (forgot-password, delete, ...) have nothing to parse.
-  const text = await res.text()
-  let data = null
-  if (text) {
-    try {
-      data = JSON.parse(text)
-    } catch {
-      data = null
+// Turn axios errors into ApiError and handle an expired session in one place.
+http.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    // No response at all: server down, proxy failure, timeout or CORS block.
+    if (!error.response) {
+      return Promise.reject(
+        new ApiError('Cannot reach the server. Is the backend running on port 8080?', 0),
+      )
     }
-  }
 
-  if (!res.ok) {
+    const { status, data } = error.response
     // Only treat 401 as "session expired" when we actually sent a token;
     // a 401 from /login just means wrong credentials.
-    if (res.status === 401 && token && unauthorizedHandler) unauthorizedHandler()
+    if (status === 401 && error.config.headers?.Authorization && unauthorizedHandler) {
+      unauthorizedHandler()
+    }
+
     let message = data?.message
     if (!message) {
-      message = res.status === 403 ? 'Access denied.' : `Request failed (${res.status})`
+      message = status === 403 ? 'Access denied.' : `Request failed (${status})`
     }
-    throw new ApiError(message, res.status, data?.fieldErrors)
-  }
-  return data
-}
+    return Promise.reject(new ApiError(message, status, data?.fieldErrors))
+  },
+)
+
+// Empty bodies (204, forgot-password, ...) come back from axios as '' - normalise to null.
+const unwrap = (response) => (response.data === '' ? null : response.data)
 
 export const api = {
-  get: (path) => request('GET', path),
-  post: (path, body) => request('POST', path, body ?? {}),
-  put: (path, body) => request('PUT', path, body),
-  del: (path) => request('DELETE', path),
+  get: (path) => http.get(path).then(unwrap),
+  post: (path, body) => http.post(path, body ?? {}).then(unwrap),
+  put: (path, body) => http.put(path, body).then(unwrap),
+  del: (path) => http.delete(path).then(unwrap),
 }

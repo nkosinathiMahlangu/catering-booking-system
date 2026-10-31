@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 
 /**
  * JPA entity representing a catering booking made by a user.
- * Transport cost is added when the event is more than 15 km away.
+ * Transport cost is added when the event is beyond the free radius set in the business settings.
  */
 @Data
 @NoArgsConstructor
@@ -48,7 +48,7 @@ public class Booking {
     private Double distanceKm;
 
     /**
-     * Transport fee charged for this booking: R25 per km beyond the free 15 km radius,
+     * Transport fee charged for this booking: the per-km rate beyond the free radius (from the business settings at booking time),
      * otherwise R0. This is the preferred field going forward; {@link #transportCost}
      * is kept in sync for backward compatibility.
      */

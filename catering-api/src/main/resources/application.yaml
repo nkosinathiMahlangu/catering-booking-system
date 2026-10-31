@@ -1,8 +1,11 @@
 spring:
   application:
     name: Catering
+  # Used only when no profile is set (local dev). Production sets SPRING_PROFILES_ACTIVE=prod.
+  profiles:
+    default: local
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/catering_db}
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/catering}
     username: ${DB_USERNAME:postgres}
     password: ${DB_PASSWORD}
   jpa:
@@ -13,25 +16,35 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
         format_sql: true
+  # Resend SMTP: the username is always "resend", the password is your Resend API key
   mail:
-    host: ${MAIL_HOST:smtp.gmail.com}
+    host: ${MAIL_HOST:smtp.resend.com}
     port: ${MAIL_PORT:587}
-    username: ${MAIL_USERNAME}
-    password: ${MAIL_PASSWORD}
+    username: ${MAIL_USERNAME:resend}
+    password: ${MAIL_PASSWORD:}
     properties:
       mail:
         smtp:
           auth: true
           starttls:
             enable: true
+          # Fail fast instead of hanging a request if the mail server is unreachable
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
 
 server:
   port: 8080
 
 app:
+  mail:
+    # Must be a verified Resend domain, or onboarding@resend.dev while testing
+    from: ${MAIL_FROM:onboarding@resend.dev}
   geocoding:
     base-url: https://nominatim.openstreetmap.org/search
-    user-agent: CateringBookingSystem/1.0 (contact: admin@catering.local)
+    user-agent: "CateringBookingSystem/1.0 (contact: admin@catering.local)"
+    # Optional. When set, Google Geocoding is tried first (far better SA street coverage).
+    google-api-key: ${GOOGLE_MAPS_API_KEY:}
 
 jwt:
   secret: ${JWT_SECRET}

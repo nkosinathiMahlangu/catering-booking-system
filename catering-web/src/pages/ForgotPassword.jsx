@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api/client'
 import { Alert, Button, ErrorAlert } from '../components/ui'
-import { PasswordRules } from '../components/PasswordRules'
+import { PasswordInput } from '../components/PasswordInput'
+import { PasswordMatch, PasswordRules } from '../components/PasswordRules'
 import { checkPassword } from '../utils/password'
 
 const OTP_SECONDS = 120 // server OTP lifetime: 2 minutes
@@ -29,6 +30,7 @@ export default function ForgotPassword() {
   const [email, setEmail] = useState('')
   const [otp, setOtp] = useState('')
   const [pw, setPw] = useState('')
+  const [confirm, setConfirm] = useState('')
   const [endsAt, setEndsAt] = useState(null)
   const [error, setError] = useState(null)
   const [localError, setLocalError] = useState('')
@@ -68,7 +70,7 @@ export default function ForgotPassword() {
 
   const reset = (e) => {
     e.preventDefault()
-    const problem = checkPassword(pw)
+    const problem = checkPassword(pw) || (pw !== confirm ? 'Passwords do not match.' : null)
     if (problem) return setLocalError(problem)
     return run(async () => {
       await api.post('/api/auth/reset-password', { email: email.trim(), otpCode: otp.trim(), newPassword: pw })
@@ -112,11 +114,11 @@ export default function ForgotPassword() {
             <p className="countdown" role="timer">
               {remaining === 0 ? 'OTP expired. Go back and request a new one.' : `OTP expires in ${fmt(remaining ?? 0)}`}
             </p>
-            <label>
-              New password
-              <input type="password" required autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} />
-            </label>
-            <PasswordRules />
+            <PasswordInput label="New password" autoComplete="new-password" describedBy="pw-rules" value={pw} onChange={(e) => setPw(e.target.value)} />
+            <PasswordInput label="Confirm new password" autoComplete="new-password" describedBy="pw-match" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+            <div id="pw-match"><PasswordMatch password={pw} confirm={confirm} /></div>
+            {/* The name/surname rule isn't checked here (names are unknown); the server enforces it */}
+            <div id="pw-rules"><PasswordRules password={pw} /></div>
             <Button type="submit" loading={busy}>Reset password</Button>
           </form>
         )}

@@ -21,15 +21,17 @@ public class AuthController {
     private final AuthService authService;
 
     /**
-     * Registers a new user account and returns a JWT so the client is immediately
-     * signed in after registration.
+     * Registers a new user account. No token is issued: the user must log in
+     * separately, so registration and authentication stay distinct steps.
      *
      * @param request validated registration payload
-     * @return 201 Created with an {@link AuthResponse} containing the token and user info
+     * @return 201 Created with a success message
      */
     @PostMapping("/register")
-    public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(authService.register(request));
+    public ResponseEntity<MessageResponse> register(@Valid @RequestBody RegisterRequest request) {
+        authService.register(request);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(new MessageResponse("Registration successful. Please log in."));
     }
 
     /**
@@ -72,11 +74,11 @@ public class AuthController {
      * Resets the user's password after a valid OTP has been verified.
      *
      * @param request email, OTP code, and the desired new password
-     * @return 200 OK on success
+     * @return 200 OK with a success message
      */
     @PostMapping("/reset-password")
-    public ResponseEntity<Void> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+    public ResponseEntity<MessageResponse> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
         authService.resetPassword(request);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok(new MessageResponse("Password successfully reset. Please log in."));
     }
 }

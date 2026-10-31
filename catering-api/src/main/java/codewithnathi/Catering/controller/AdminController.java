@@ -143,4 +143,18 @@ public class AdminController {
             @Valid @RequestBody BusinessSettingsRequest req) {
         return ResponseEntity.ok(businessSettingsService.upsertSettings(req));
     }
+
+    /**
+     * Updates only the transport pricing rules (free radius km and rate per km),
+     * e.g. when fuel prices change. The business address is not modified.
+     * Existing bookings keep the fee they were created with.
+     *
+     * @param req validated transport settings
+     * @return 200 OK with the saved business settings
+     */
+    @PutMapping("/transport-settings")
+    public ResponseEntity<BusinessSettingsResponse> updateTransportSettings(
+            @Valid @RequestBody codewithnathi.Catering.dto.TransportSettingsRequest req) {
+        return ResponseEntity.ok(businessSettingsService.updateTransportSettings(req));
+    }
 }

@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
+import { business } from '../config/business'
+import logoUrl from '../assets/tee_catering_logo_trimmed.png'
 
 export function Logo() {
   return (
-    <Link to="/" className="logo" aria-label="Catering home">
-      Catering<span className="logo-accent">Co</span>
+    <Link to="/" className="logo" aria-label="Tee Catering home">
+      <img src={logoUrl} alt="Tee Catering - Premium Events" className="logo-img" />
     </Link>
   )
 }
@@ -31,6 +33,7 @@ function Header() {
         </button>
         <nav id="main-nav" className={`main-nav ${open ? 'open' : ''}`} aria-label="Main">
           <NavLink to="/packages" onClick={close}>Packages</NavLink>
+          <NavLink to="/contact" onClick={close}>Contact</NavLink>
           {user && !isAdmin && <NavLink to="/bookings" onClick={close}>My bookings</NavLink>}
           {isAdmin && <NavLink to="/admin" onClick={close}>Admin</NavLink>}
           {user ? (
@@ -65,15 +68,28 @@ function Footer() {
     <footer className="site-footer">
       <div className="container footer-grid">
         <div>
-          <h3>CateringCo</h3>
+          <h3>{business.name}</h3>
           <p>Event catering for weddings, functions and corporate occasions.</p>
         </div>
         <div>
           <h3>Explore</h3>
           <ul>
             <li><Link to="/packages">Packages</Link></li>
+            <li><Link to="/contact">Contact us</Link></li>
             <li><Link to="/login">Log in</Link></li>
             <li><Link to="/register">Create account</Link></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Contact</h3>
+          <address className="footer-address">
+            {business.addressLines.map((line) => (
+              <span key={line}>{line}</span>
+            ))}
+          </address>
+          <ul>
+            <li><a href={business.phoneHref}>{business.phoneDisplay}</a></li>
+            <li><a href={`mailto:${business.email}`}>{business.email}</a></li>
           </ul>
         </div>
         <div>
@@ -86,7 +102,7 @@ function Footer() {
         </div>
       </div>
       <div className="container footer-bottom">
-        &copy; {new Date().getFullYear()} CateringCo. All rights reserved.
+        &copy; {new Date().getFullYear()} {business.name}. All rights reserved.
       </div>
     </footer>
   )

@@ -26,10 +26,11 @@ export function AuthProvider({ children }) {
     [save],
   )
 
-  const register = useCallback(
-    async (form) => save(await api.post('/api/auth/register', form)),
-    [save],
-  )
+  // Registration only creates the account. The API also returns a token, but we
+  // deliberately discard it: the user must log in explicitly after signing up.
+  const register = useCallback(async (form) => {
+    await api.post('/api/auth/register', form)
+  }, [])
 
   // Any 401 from a protected call (expired/invalid token) logs the user out.
   useEffect(() => {

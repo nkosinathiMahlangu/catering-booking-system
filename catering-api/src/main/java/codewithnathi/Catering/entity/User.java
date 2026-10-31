@@ -63,6 +63,12 @@ public class User {
     /** Expiry time for the current OTP — 2 minutes after generation. */
     private LocalDateTime otpExpiry;
 
+    /**
+     * Wrong OTP guesses made against the current code. Nullable (treated as 0) so that
+     * Hibernate can add the column to a table that already has rows.
+     */
+    private Integer otpAttempts;
+
     @CreationTimestamp
     @Column(updatable = false)
     private LocalDateTime createdAt;

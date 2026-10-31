@@ -1,4 +1,4 @@
-# CateringCo web frontend
+# Tee Catering web frontend
 
 React 19 + Vite + React Router (plain JavaScript, hand-written CSS).
 

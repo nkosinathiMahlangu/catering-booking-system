@@ -48,6 +48,9 @@ public class UserService implements UserDetailsService {
     private final EmailService emailService;
     private final PasswordEncoder passwordEncoder;
 
+    /** Wrong OTP guesses allowed per code before it is destroyed. */
+    private static final int MAX_OTP_ATTEMPTS = 5;
+
     /**
      * Loads a user by email for Spring Security authentication.
      * Returns a {@link UserPrincipal} wrapping the entity so Spring Security's
@@ -118,6 +121,8 @@ public class UserService implements UserDetailsService {
             String otp = String.format("%06d", new SecureRandom().nextInt(1_000_000));
             user.setResetOtpCode(hashOtp(otp));
             user.setOtpExpiry(LocalDateTime.now().plusMinutes(2));
+            // A fresh code starts with a clean slate of guesses
+            user.setOtpAttempts(0);
             userRepository.save(user);
             emailService.sendOtpEmail(email, otp);
         });
@@ -138,23 +143,66 @@ public class UserService implements UserDetailsService {
         User user = userRepository.findByEmail(req.getEmail())
                 .orElseThrow(() -> new UsernameNotFoundException("User not found with email: " + req.getEmail()));
 
-        // Reject if OTP was never set or has passed its 2-minute window
-        if (user.getOtpExpiry() == null || LocalDateTime.now().isAfter(user.getOtpExpiry())) {
-            throw new IllegalArgumentException("OTP has expired. Please request a new one.");
-        }
-
-        if (!hashOtp(req.getOtpCode()).equals(user.getResetOtpCode())) {
-            throw new IllegalArgumentException("Invalid OTP code.");
-        }
+        assertOtpValid(user, req.getOtpCode());
 
         // Apply the same password strength rules as during registration
         passwordValidatorService.validate(req.getNewPassword(), user.getName(), user.getSurname());
 
         user.setPassword(passwordEncoder.encode(req.getNewPassword()));
         // Clear OTP fields so they cannot be reused
+        clearOtp(user);
+        userRepository.save(user);
+    }
+
+    /**
+     * Checks a submitted OTP against the one stored for the user, enforcing expiry and
+     * a cap on wrong guesses. Shared by the verify-otp and reset-password steps so both
+     * count against the same limit.
+     * <p>
+     * A 6-digit code has only 1,000,000 possibilities, so without a cap it could be
+     * brute-forced inside the 2-minute window. After {@value #MAX_OTP_ATTEMPTS} wrong
+     * guesses the code is destroyed and the user must request a new one.
+     * </p>
+     * <p>
+     * The counter is saved before the exception is thrown. This works because this
+     * class is not {@code @Transactional}; an enclosing transaction would roll the
+     * increment back and the limit would silently stop working.
+     * </p>
+     *
+     * @param user         the account being reset
+     * @param submittedOtp the plain-text code the user entered
+     * @throws IllegalArgumentException if the code is expired, wrong, or locked out
+     */
+    public void assertOtpValid(User user, String submittedOtp) {
+        // Reject if no OTP was issued or it has passed its 2-minute window
+        if (user.getResetOtpCode() == null || user.getOtpExpiry() == null
+                || LocalDateTime.now().isAfter(user.getOtpExpiry())) {
+            throw new IllegalArgumentException("OTP has expired. Please request a new one.");
+        }
+
+        int attempts = user.getOtpAttempts() == null ? 0 : user.getOtpAttempts();
+
+        if (!hashOtp(submittedOtp).equals(user.getResetOtpCode())) {
+            attempts++;
+            if (attempts >= MAX_OTP_ATTEMPTS) {
+                // Out of guesses: destroy the code so it can never be guessed further
+                clearOtp(user);
+                userRepository.save(user);
+                throw new IllegalArgumentException(
+                        "Too many incorrect attempts. Please request a new OTP.");
+            }
+            user.setOtpAttempts(attempts);
+            userRepository.save(user);
+            throw new IllegalArgumentException(
+                    "Invalid OTP code. " + (MAX_OTP_ATTEMPTS - attempts) + " attempt(s) remaining.");
+        }
+    }
+
+    /** Wipes every OTP-related field on the user (does not save). */
+    private void clearOtp(User user) {
         user.setResetOtpCode(null);
         user.setOtpExpiry(null);
-        userRepository.save(user);
+        user.setOtpAttempts(null);
     }
 
     /**
