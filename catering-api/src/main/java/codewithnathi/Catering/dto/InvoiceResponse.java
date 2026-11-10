@@ -30,6 +30,22 @@ public class InvoiceResponse {
     private Long bookingId;
     private LocalDate eventDate;
 
+    /** Customer details so the invoice can show who it is billed to. */
+    private String customerName;
+    private String customerEmail;
+
+    /** Venue address captured on the booking (each booking can be a different place). */
+    private String venueAddress;
+    private String venueCity;
+    private String venueProvince;
+
+    /** Package + booking details for the line-item breakdown. */
+    private String packageName;
+    private Integer numberOfGuests;
+    private Double distanceKm;
+
+    private BigDecimal transportFee;
+
     private BigDecimal totalAmount;
     private BigDecimal depositAmount;
     private BigDecimal balanceDue;

@@ -26,7 +26,7 @@ public class CorsConfig {
      * Comma-separated list of allowed origins.
      * Override with {@code CORS_ORIGINS} env var in production.
      */
-    @Value("${CORS_ORIGINS:http://localhost:3000}")
+    @Value("${CORS_ORIGINS:http://localhost:3000,http://localhost:5173}")
     private String corsOrigins;
 
     /**

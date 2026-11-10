@@ -62,6 +62,11 @@ public class Booking {
      */
     private Double distanceFromVenue;
 
+    /** Venue address captured per booking — each booking can be at a different place. */
+    private String venueAddress;
+    private String venueCity;
+    private String venueProvince;
+
     @Enumerated(EnumType.STRING)
     private BookingStatus status;
 

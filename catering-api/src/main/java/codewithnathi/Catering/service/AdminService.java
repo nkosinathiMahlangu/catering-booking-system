@@ -164,9 +164,6 @@ public class AdminService {
                 .name(user.getName())
                 .surname(user.getSurname())
                 .email(user.getEmail())
-                .address(user.getAddress())
-                .city(user.getCity())
-                .province(user.getProvince())
                 .active(user.isActive())
                 .bookingCount(bookings.size())
                 .bookings(bookingViews)
@@ -243,9 +240,6 @@ public class AdminService {
                 .name(user.getName())
                 .surname(user.getSurname())
                 .email(user.getEmail())
-                .address(user.getAddress())
-                .city(user.getCity())
-                .province(user.getProvince())
                 .active(user.isActive())
                 .bookingCount(bookingCount)
                 .build();
@@ -257,6 +251,7 @@ public class AdminService {
      */
     private InvoiceResponse toInvoiceResponse(Invoice invoice) {
         Booking booking = invoice.getBooking();
+        User customer = booking != null ? booking.getUser() : null;
         return InvoiceResponse.builder()
                 .id(invoice.getId())
                 .invoiceNumber(invoice.getInvoiceNumber())
@@ -264,6 +259,17 @@ public class AdminService {
                 .invoiceDate(invoice.getInvoiceDate())
                 .bookingId(booking != null ? booking.getId() : null)
                 .eventDate(booking != null ? booking.getEventDate() : null)
+                .customerName(customer != null
+                        ? (customer.getName() + " " + customer.getSurname()).trim() : null)
+                .customerEmail(customer != null ? customer.getEmail() : null)
+                .venueAddress(booking != null ? booking.getVenueAddress() : null)
+                .venueCity(booking != null ? booking.getVenueCity() : null)
+                .venueProvince(booking != null ? booking.getVenueProvince() : null)
+                .packageName(booking != null && booking.getCateringPackage() != null
+                        ? booking.getCateringPackage().getPackageName() : null)
+                .numberOfGuests(booking != null ? booking.getNumberOfGuests() : null)
+                .distanceKm(booking != null ? booking.getDistanceFromVenue() : null)
+                .transportFee(booking != null ? booking.getTransportFee() : null)
                 .totalAmount(invoice.getTotalAmount())
                 .depositAmount(invoice.getDepositAmount())
                 .balanceDue(invoice.getBalanceDue())

@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api/client'
+import { useBusinessSettings, transportHint } from '../api/useBusinessSettings'
 import { formatDate, formatKm, formatMoney } from '../utils/format'
 import { Button, ErrorAlert, Modal, StatusBadge } from './ui'
 
 // Price breakdown. totalPrice from the server already INCLUDES transport,
 // so food = total - transport (= pricePerHead x guests).
 export function Breakdown({ booking }) {
+  const settings = useBusinessSettings()
   const transport = Number(booking.transportFee ?? 0)
   const total = Number(booking.totalPrice ?? 0)
   const food = total - transport
@@ -19,7 +21,7 @@ export function Breakdown({ booking }) {
         <dd>{formatKm(booking.distanceFromVenue)}</dd>
       </div>
       <div>
-        <dt>Transport (first 15 km free, then R 25/km)</dt>
+        <dt>Transport ({transportHint(settings.data)})</dt>
         <dd>{formatMoney(transport)}</dd>
       </div>
       <div className="breakdown-total"><dt>Total</dt><dd>{formatMoney(total)}</dd></div>

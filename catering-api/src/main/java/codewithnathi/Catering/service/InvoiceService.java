@@ -4,6 +4,7 @@ import codewithnathi.Catering.dto.InvoiceResponse;
 import codewithnathi.Catering.entity.Booking;
 import codewithnathi.Catering.entity.Invoice;
 import codewithnathi.Catering.entity.Payment;
+import codewithnathi.Catering.entity.User;
 import codewithnathi.Catering.enums.InvoiceType;
 import codewithnathi.Catering.enums.Role;
 import codewithnathi.Catering.exception.BookingNotAllowedException;
@@ -32,6 +33,7 @@ public class InvoiceService {
     private final InvoiceRepository invoiceRepository;
     private final EmailService emailService;
     private final UserRepository userRepository;
+    private final InvoicePdfGenerator invoicePdfGenerator;
 
     /**
      * Creates a booking-confirmation invoice when the deposit is paid.
@@ -164,6 +166,20 @@ public class InvoiceService {
         return toResponse(invoice);
     }
 
+    /**
+     * Generates a downloadable PDF for a single invoice, enforcing ownership.
+     *
+     * @param invoiceId  the invoice id
+     * @param userEmail  email of the authenticated caller
+     * @return the PDF bytes
+     */
+    public byte[] generatePdf(Long invoiceId, String userEmail) {
+        Invoice invoice = invoiceRepository.findById(invoiceId)
+                .orElseThrow(() -> new EntityNotFoundException("Invoice not found with id: " + invoiceId));
+        enforceOwnership(invoice.getBooking(), userEmail);
+        return invoicePdfGenerator.generate(invoice);
+    }
+
     // ── Helpers ──────────────────────────────────────────────────────────────
 
     /**
@@ -172,13 +188,26 @@ public class InvoiceService {
      * no entity graph (including the User password hash) is ever exposed.
      */
     private InvoiceResponse toResponse(Invoice invoice) {
+        Booking booking = invoice.getBooking();
+        User customer = booking != null ? booking.getUser() : null;
         return InvoiceResponse.builder()
                 .id(invoice.getId())
                 .invoiceNumber(invoice.getInvoiceNumber())
                 .invoiceType(invoice.getInvoiceType())
                 .invoiceDate(invoice.getInvoiceDate())
-                .bookingId(invoice.getBooking() != null ? invoice.getBooking().getId() : null)
-                .eventDate(invoice.getBooking() != null ? invoice.getBooking().getEventDate() : null)
+                .bookingId(booking != null ? booking.getId() : null)
+                .eventDate(booking != null ? booking.getEventDate() : null)
+                .customerName(customer != null
+                        ? (customer.getName() + " " + customer.getSurname()).trim() : null)
+                .customerEmail(customer != null ? customer.getEmail() : null)
+                .venueAddress(booking != null ? booking.getVenueAddress() : null)
+                .venueCity(booking != null ? booking.getVenueCity() : null)
+                .venueProvince(booking != null ? booking.getVenueProvince() : null)
+                .packageName(booking != null && booking.getCateringPackage() != null
+                        ? booking.getCateringPackage().getPackageName() : null)
+                .numberOfGuests(booking != null ? booking.getNumberOfGuests() : null)
+                .distanceKm(booking != null ? booking.getDistanceFromVenue() : null)
+                .transportFee(booking != null ? booking.getTransportFee() : null)
                 .totalAmount(invoice.getTotalAmount())
                 .depositAmount(invoice.getDepositAmount())
                 .balanceDue(invoice.getBalanceDue())

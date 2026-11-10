@@ -21,9 +21,6 @@ public class AdminClientDetail {
     private String name;
     private String surname;
     private String email;
-    private String address;
-    private String city;
-    private String province;
     private boolean active;
     private int bookingCount;
 

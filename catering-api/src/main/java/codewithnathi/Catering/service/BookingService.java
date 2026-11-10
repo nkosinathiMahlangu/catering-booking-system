@@ -102,7 +102,7 @@ public class BookingService {
         BusinessSettings business = businessSettingsRepository.findSingle()
                 .orElseThrow(() -> new BookingNotAllowedException(
                         "Business location is not configured. Please contact the caterer."));
-        double distanceFromVenue = resolveDistanceFromVenue(req, user, business);
+        double distanceFromVenue = resolveDistanceFromVenue(req, business);
 
         // 6. Calculate transport fee: rate per km for every km beyond the free radius,
         //    both read from the business settings. The resulting fee is stored on the
@@ -134,6 +134,9 @@ public class BookingService {
                 .transportCost(transportFee)
                 .distanceFromVenue(distanceFromVenue)
                 .distanceKm(distanceFromVenue)
+                .venueAddress(req.getVenueAddress())
+                .venueCity(req.getVenueCity())
+                .venueProvince(req.getVenueProvince())
                 .status(BookingStatus.PENDING)
                 .build();
         booking = bookingRepository.save(booking);
@@ -322,7 +325,7 @@ public class BookingService {
      * @throws BookingNotAllowedException if the business location is not configured
      *                                    or no venue location can be determined
      */
-    private double resolveDistanceFromVenue(BookingRequest req, User user, BusinessSettings business) {
+    private double resolveDistanceFromVenue(BookingRequest req, BusinessSettings business) {
         // The caterer's base location (business) is the origin of every distance calculation.
 
         // 1. Venue address supplied on the request → geocode it.
@@ -337,21 +340,14 @@ public class BookingService {
                     venue.latitude(), venue.longitude());
         }
 
-        // 2. Fall back to the user's stored coordinates if present.
-        if (user.getLatitude() != null && user.getLongitude() != null) {
-            return HaversineUtil.distanceKm(
-                    business.getLatitude(), business.getLongitude(),
-                    user.getLatitude(), user.getLongitude());
-        }
-
-        // 3. Final fallback: a manually supplied distance override (used for testing
+        // 2. Fallback: a manually supplied distance override (used for testing
         //    without geocoding). Returned as-is.
         if (req.getDistanceKm() != null) {
             return req.getDistanceKm();
         }
 
         throw new BookingNotAllowedException(
-                "No venue location could be determined. Provide a venue address or set your profile address.");
+                "No venue location could be determined. Please provide a venue address.");
     }
 
     /**
@@ -387,6 +383,9 @@ public class BookingService {
                 .transportFee(booking.getTransportFee())
                 .distanceKm(booking.getDistanceKm())
                 .distanceFromVenue(booking.getDistanceFromVenue())
+                .venueAddress(booking.getVenueAddress())
+                .venueCity(booking.getVenueCity())
+                .venueProvince(booking.getVenueProvince())
                 .status(booking.getStatus().name())
                 .cancellationDate(booking.getCancellationDate())
                 .createdAt(booking.getCreatedAt())

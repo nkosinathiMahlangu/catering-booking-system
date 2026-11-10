@@ -2,6 +2,7 @@ package codewithnathi.Catering.service;
 
 import codewithnathi.Catering.dto.BusinessSettingsRequest;
 import codewithnathi.Catering.dto.BusinessSettingsResponse;
+import codewithnathi.Catering.dto.PublicBusinessSettings;
 import codewithnathi.Catering.dto.TransportSettingsRequest;
 import codewithnathi.Catering.entity.BusinessSettings;
 import codewithnathi.Catering.repository.BusinessSettingsRepository;
@@ -37,6 +38,28 @@ public class BusinessSettingsService {
         BusinessSettings settings = businessSettingsRepository.findSingle()
                 .orElseThrow(() -> new EntityNotFoundException("Business settings have not been configured yet."));
         return toResponse(settings);
+    }
+
+    /**
+     * Returns the public-facing settings (business name + transport pricing).
+     * Unlike {@link #getSettings()} this never throws — it returns the built-in
+     * defaults (15 km / R25) when nothing is configured yet, so the customer-facing
+     * pages always have values to display.
+     *
+     * @return the public business settings
+     */
+    @Transactional(readOnly = true)
+    public PublicBusinessSettings getPublicSettings() {
+        return businessSettingsRepository.findSingle()
+                .map(s -> PublicBusinessSettings.builder()
+                        .businessName(s.getBusinessName())
+                        .freeRadiusKm(s.effectiveFreeRadiusKm())
+                        .transportRatePerKm(s.effectiveRatePerKm())
+                        .build())
+                .orElseGet(() -> PublicBusinessSettings.builder()
+                        .freeRadiusKm(BusinessSettings.DEFAULT_FREE_RADIUS_KM)
+                        .transportRatePerKm(BusinessSettings.DEFAULT_RATE_PER_KM)
+                        .build());
     }
 
     /**

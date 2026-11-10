@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api } from '../api/client'
 import { useApi } from '../api/useApi'
+import { useBusinessSettings, transportHint } from '../api/useBusinessSettings'
 import { Breakdown, PayActions } from '../components/BookingParts'
 import { Button, DataState, ErrorAlert, StatusBadge } from '../components/ui'
 import { formatDate, formatMoney, todayPlus } from '../utils/format'
@@ -20,6 +21,7 @@ export default function BookingForm() {
 function Form({ pkg }) {
   // Business rule: event must be >= 5 days away.
   const [minDate] = useState(() => todayPlus(5))
+  const settings = useBusinessSettings()
   const [form, setForm] = useState({ eventDate: '', numberOfGuests: 50, venueAddress: '', venueCity: '', venueProvince: '' })
   const [distanceKm, setDistanceKm] = useState('')
   const [busy, setBusy] = useState(false)
@@ -72,7 +74,7 @@ function Form({ pkg }) {
         <label>Street address<input value={form.venueAddress} onChange={set('venueAddress')} autoComplete="street-address" /></label>
         <label>City<input value={form.venueCity} onChange={set('venueCity')} /></label>
         <label>Province<input value={form.venueProvince} onChange={set('venueProvince')} /></label>
-        <p className="small muted">We look up the venue address to work out transport: the first 15 km is free, then R 25 per extra km (straight-line distance).</p>
+        <p className="small muted">We look up the venue address to work out transport: {transportHint(settings.data)} (straight-line distance).</p>
       </fieldset>
       <details>
         <summary>Advanced / testing</summary>

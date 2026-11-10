@@ -26,10 +26,14 @@ const http = axios.create({
   timeout: 30000,
 })
 
-// Attach the JWT to every request when the user is logged in.
+// Attach the JWT to every request when the user is logged in,
+// except auth endpoints — login/register/forgot-password never need a token.
 http.interceptors.request.use((config) => {
-  const token = getStoredAuth()?.token
-  if (token) config.headers.Authorization = `Bearer ${token}`
+  const isAuthEndpoint = config.url?.startsWith('/api/auth/')
+  if (!isAuthEndpoint) {
+    const token = getStoredAuth()?.token
+    if (token) config.headers.Authorization = `Bearer ${token}`
+  }
   return config
 })
 
@@ -40,7 +44,7 @@ http.interceptors.response.use(
     // No response at all: server down, proxy failure, timeout or CORS block.
     if (!error.response) {
       return Promise.reject(
-        new ApiError('Cannot reach the server. Is the backend running on port 8080?', 0),
+        new ApiError('Cannot reach the server.', 0),
       )
     }
 
@@ -67,4 +71,16 @@ export const api = {
   post: (path, body) => http.post(path, body ?? {}).then(unwrap),
   put: (path, body) => http.put(path, body).then(unwrap),
   del: (path) => http.delete(path).then(unwrap),
+  // Fetches a binary file (e.g. a PDF) and triggers a browser download.
+  download: async (path, filename) => {
+    const res = await http.get(path, { responseType: 'blob' })
+    const url = URL.createObjectURL(res.data)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = filename
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    URL.revokeObjectURL(url)
+  },
 }

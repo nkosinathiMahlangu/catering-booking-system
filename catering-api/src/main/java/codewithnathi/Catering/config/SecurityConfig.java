@@ -110,6 +110,9 @@ public class SecurityConfig {
                         // Public package listing and single-package lookup — anonymous browsing is allowed
                         .requestMatchers(HttpMethod.GET, "/api/packages", "/api/packages/{id}").permitAll()
 
+                        // Public business settings (business name + transport pricing) for customer-facing pages
+                        .requestMatchers(HttpMethod.GET, "/api/business-settings").permitAll()
+
                         // Package mutations are admin-only (create, update, deactivate)
                         .requestMatchers(HttpMethod.POST, "/api/packages/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/packages/**").hasRole("ADMIN")
