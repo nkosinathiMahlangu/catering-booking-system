@@ -15,6 +15,7 @@ import codewithnathi.Catering.repository.PaymentRepository;
 import codewithnathi.Catering.repository.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -49,7 +50,29 @@ public class AdminService {
      */
     @Transactional(readOnly = true)
     public List<AdminBookingView> getAllBookings() {
-        return bookingRepository.findAll().stream()
+        return bookingRepository.findAll(Sort.by(Sort.Direction.DESC, "createdAt")).stream()
+                .map(this::toAdminBookingView)
+                .toList();
+    }
+
+    /**
+     * Returns bookings filtered by optional status, event type and/or event date,
+     * sorted by createdAt descending so the first-come-first-served order is visible.
+     *
+     * @param status    optional booking status filter (null = any)
+     * @param eventType optional event type filter (null = any)
+     * @param eventDate optional exact event date filter (null = any)
+     * @return matching bookings as {@link AdminBookingView} DTOs, newest first
+     */
+    @Transactional(readOnly = true)
+    public List<AdminBookingView> getBookingsFiltered(
+            codewithnathi.Catering.enums.BookingStatus status,
+            codewithnathi.Catering.enums.EventType eventType,
+            LocalDate eventDate) {
+        return bookingRepository.findAll(Sort.by(Sort.Direction.DESC, "createdAt")).stream()
+                .filter(b -> status == null || b.getStatus() == status)
+                .filter(b -> eventType == null || b.getEventType() == eventType)
+                .filter(b -> eventDate == null || eventDate.equals(b.getEventDate()))
                 .map(this::toAdminBookingView)
                 .toList();
     }
@@ -200,6 +223,7 @@ public class AdminService {
                 .clientEmail(client != null ? client.getEmail() : null)
                 .packageName(booking.getCateringPackage() != null
                         ? booking.getCateringPackage().getPackageName() : null)
+                .eventType(booking.getEventType())
                 .eventDate(booking.getEventDate())
                 .bookingDate(booking.getBookingDate())
                 .numberOfGuests(booking.getNumberOfGuests())
@@ -207,6 +231,7 @@ public class AdminService {
                 .transportFee(booking.getTransportFee())
                 .distanceFromVenue(booking.getDistanceFromVenue())
                 .status(booking.getStatus() != null ? booking.getStatus().name() : null)
+                .createdAt(booking.getCreatedAt())
                 .paymentStatus(resolvePaymentStatus(payment))
                 .balanceDue(payment != null ? payment.getBalanceDue() : null)
                 .refundAmount(payment != null ? payment.getRefundAmount() : null)
@@ -270,6 +295,8 @@ public class AdminService {
                 .numberOfGuests(booking != null ? booking.getNumberOfGuests() : null)
                 .distanceKm(booking != null ? booking.getDistanceFromVenue() : null)
                 .transportFee(booking != null ? booking.getTransportFee() : null)
+                .eventType(booking != null && booking.getEventType() != null
+                        ? booking.getEventType().name() : null)
                 .totalAmount(invoice.getTotalAmount())
                 .depositAmount(invoice.getDepositAmount())
                 .balanceDue(invoice.getBalanceDue())

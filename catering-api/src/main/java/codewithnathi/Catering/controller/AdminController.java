@@ -7,6 +7,7 @@ import codewithnathi.Catering.dto.BusinessSettingsRequest;
 import codewithnathi.Catering.dto.BusinessSettingsResponse;
 import codewithnathi.Catering.dto.InvoiceResponse;
 import codewithnathi.Catering.enums.BookingStatus;
+import codewithnathi.Catering.enums.EventType;
 import codewithnathi.Catering.service.AdminService;
 import codewithnathi.Catering.service.BusinessSettingsService;
 import jakarta.validation.Valid;
@@ -15,6 +16,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -38,13 +40,24 @@ public class AdminController {
     private final BusinessSettingsService businessSettingsService;
 
     /**
-     * Returns every booking in the system.
+     * Returns every booking in the system, sorted by createdAt (newest first) so the
+     * first-come-first-served order is visible. Supports optional filters by status,
+     * event type and event date.
      *
-     * @return 200 OK with the full list of admin booking views
+     * @param status    optional status filter
+     * @param eventType optional event type filter
+     * @param eventDate optional exact event date filter
+     * @return 200 OK with the (filtered) list of admin booking views
      */
     @GetMapping("/bookings")
-    public ResponseEntity<List<AdminBookingView>> getAllBookings() {
-        return ResponseEntity.ok(adminService.getAllBookings());
+    public ResponseEntity<List<AdminBookingView>> getBookings(
+            @RequestParam(required = false) BookingStatus status,
+            @RequestParam(required = false) EventType eventType,
+            @RequestParam(required = false) LocalDate eventDate) {
+        if (status == null && eventType == null && eventDate == null) {
+            return ResponseEntity.ok(adminService.getAllBookings());
+        }
+        return ResponseEntity.ok(adminService.getBookingsFiltered(status, eventType, eventDate));
     }
 
     /**

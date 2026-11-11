@@ -6,6 +6,7 @@ import { useBusinessSettings, transportHint } from '../api/useBusinessSettings'
 import { Breakdown, PayActions } from '../components/BookingParts'
 import { Button, DataState, ErrorAlert, StatusBadge } from '../components/ui'
 import { formatDate, formatMoney, todayPlus } from '../utils/format'
+import { EVENT_TYPES } from '../utils/eventTypes'
 
 export default function BookingForm() {
   const { packageId } = useParams()
@@ -22,8 +23,7 @@ function Form({ pkg }) {
   // Business rule: event must be >= 5 days away.
   const [minDate] = useState(() => todayPlus(5))
   const settings = useBusinessSettings()
-  const [form, setForm] = useState({ eventDate: '', numberOfGuests: 50, venueAddress: '', venueCity: '', venueProvince: '' })
-  const [distanceKm, setDistanceKm] = useState('')
+  const [form, setForm] = useState({ eventType: '', eventDate: '', numberOfGuests: 50, venueAddress: '', venueCity: '', venueProvince: '' })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
   const [booking, setBooking] = useState(null)
@@ -36,12 +36,15 @@ function Form({ pkg }) {
     e.preventDefault()
     setBusy(true)
     setError(null)
-    const body = { packageId: pkg.id, eventDate: form.eventDate, numberOfGuests: guests }
-    for (const k of ['venueAddress', 'venueCity', 'venueProvince']) {
-      if (form[k].trim()) body[k] = form[k].trim()
+    const body = {
+      packageId: pkg.id,
+      eventType: form.eventType,
+      eventDate: form.eventDate,
+      numberOfGuests: guests,
+      venueAddress: form.venueAddress.trim(),
+      venueCity: form.venueCity.trim(),
+      venueProvince: form.venueProvince.trim(),
     }
-    // Manual override: the server only uses it when no venue address is given.
-    if (distanceKm !== '' && !body.venueAddress) body.distanceKm = Number(distanceKm)
     try {
       setBooking(await api.post('/api/bookings', body))
     } catch (err) {
@@ -76,14 +79,6 @@ function Form({ pkg }) {
         <label>Province<input value={form.venueProvince} onChange={set('venueProvince')} /></label>
         <p className="small muted">We look up the venue address to work out transport: {transportHint(settings.data)} (straight-line distance).</p>
       </fieldset>
-      <details>
-        <summary>Advanced / testing</summary>
-        <label>
-          Distance override (km)
-          <input type="number" min="0" step="0.1" value={distanceKm} onChange={(e) => setDistanceKm(e.target.value)} />
-        </label>
-        <p className="small muted">Only used when no street address is given.</p>
-      </details>
       <div className="preview" aria-live="polite">
         <strong>Estimated food cost:</strong> {formatMoney(food)} ({guests} x {formatMoney(pkg.pricePerHead)})
         <div className="small muted">Transport is calculated when you submit.</div>

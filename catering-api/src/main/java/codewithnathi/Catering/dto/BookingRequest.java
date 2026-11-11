@@ -1,5 +1,6 @@
 package codewithnathi.Catering.dto;
 
+import codewithnathi.Catering.enums.EventType;
 import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
@@ -18,6 +19,10 @@ public class BookingRequest {
 
     @NotNull
     private Long packageId;
+
+    /** The kind of event so staff know what to wear (e.g. not bright colours at a funeral). */
+    @NotNull
+    private EventType eventType;
 
     @NotNull
     @Future

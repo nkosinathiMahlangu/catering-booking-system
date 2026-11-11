@@ -5,6 +5,7 @@ import codewithnathi.Catering.entity.BusinessSettings;
 import codewithnathi.Catering.entity.CateringPackage;
 import codewithnathi.Catering.entity.Invoice;
 import codewithnathi.Catering.entity.User;
+import codewithnathi.Catering.enums.EventType;
 import codewithnathi.Catering.repository.BusinessSettingsRepository;
 import com.lowagie.text.Document;
 import com.lowagie.text.Element;
@@ -121,6 +122,7 @@ public class InvoicePdfGenerator {
             summary.setWidthPercentage(100);
             summary.setWidths(new float[]{50, 50});
             summary.addCell(labelCell("Package", pkg != null ? safe(pkg.getPackageName()) : "—"));
+            summary.addCell(labelCell("Event type", booking != null ? eventTypeText(booking.getEventType()) : "—"));
             summary.addCell(labelCell("Event Date", booking != null ? fmt(booking.getEventDate()) : "—"));
             summary.addCell(labelCell("Number of Guests", booking != null ? String.valueOf(booking.getNumberOfGuests()) : "—"));
             summary.addCell(labelCell("Distance from base", booking != null && booking.getDistanceFromVenue() != null
@@ -306,6 +308,19 @@ public class InvoicePdfGenerator {
             case BOOKING_CONFIRMATION -> "Booking Confirmation";
             case PAYMENT_RECEIPT -> "Payment Receipt";
             case CANCELLATION_STATEMENT -> "Cancellation Statement";
+        };
+    }
+
+    private String eventTypeText(EventType type) {
+        if (type == null) return "—";
+        return switch (type) {
+            case WEDDING -> "Wedding";
+            case BIRTHDAY -> "Birthday";
+            case CORPORATE -> "Corporate";
+            case GRADUATION -> "Graduation";
+            case FUNERAL -> "Funeral";
+            case TRADITIONAL_CEREMONY -> "Traditional ceremony";
+            case OTHER -> "Other";
         };
     }
 

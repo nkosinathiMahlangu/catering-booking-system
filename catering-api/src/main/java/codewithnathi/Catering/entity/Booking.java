@@ -1,6 +1,7 @@
 package codewithnathi.Catering.entity;
 
 import codewithnathi.Catering.enums.BookingStatus;
+import codewithnathi.Catering.enums.EventType;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -66,6 +67,10 @@ public class Booking {
     private String venueAddress;
     private String venueCity;
     private String venueProvince;
+
+    /** The kind of event (wedding, funeral, etc.) so staff know what to wear. */
+    @Enumerated(EnumType.STRING)
+    private EventType eventType;
 
     @Enumerated(EnumType.STRING)
     private BookingStatus status;

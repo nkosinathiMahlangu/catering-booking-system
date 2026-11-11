@@ -137,6 +137,7 @@ public class BookingService {
                 .venueAddress(req.getVenueAddress())
                 .venueCity(req.getVenueCity())
                 .venueProvince(req.getVenueProvince())
+                .eventType(req.getEventType())
                 .status(BookingStatus.PENDING)
                 .build();
         booking = bookingRepository.save(booking);
@@ -206,9 +207,7 @@ public class BookingService {
         BigDecimal refund;
         String message;
 
-        if (daysToEvent > 4 && !payment.isDepositPaid() && !payment.isFullyPaid()) {
-            throw new CancellationNotAllowedException("Nothing to cancel — no payment made");
-        } else if (daysToEvent > 4 && payment.isDepositPaid() && !payment.isFullyPaid()) {
+        if (daysToEvent > 4 && payment.isDepositPaid() && !payment.isFullyPaid()) {
             refund = payment.getDepositAmount();
             message = "Full deposit refunded";
         } else if (daysToEvent > 4 && payment.isFullyPaid()) {
@@ -221,8 +220,9 @@ public class BookingService {
             refund = payment.getTotalAmount().subtract(payment.getDepositAmount());
             message = "Cancellation within 4 days. Deposit forfeited. Balance refunded.";
         } else {
-            // No payment made and ≤ 4 days — allow cancellation with zero refund so the
-            // booking slot is freed for other customers rather than held as a ghost booking.
+            // No payment made (any number of days out). Allow the cancellation with zero
+            // refund so the booking slot is freed for other customers — a PENDING booking
+            // that was never paid should always be cancellable.
             refund = BigDecimal.ZERO;
             message = "Booking cancelled. No payment was made — no refund applicable.";
         }
@@ -386,6 +386,7 @@ public class BookingService {
                 .venueAddress(booking.getVenueAddress())
                 .venueCity(booking.getVenueCity())
                 .venueProvince(booking.getVenueProvince())
+                .eventType(booking.getEventType() != null ? booking.getEventType().name() : null)
                 .status(booking.getStatus().name())
                 .cancellationDate(booking.getCancellationDate())
                 .createdAt(booking.getCreatedAt())

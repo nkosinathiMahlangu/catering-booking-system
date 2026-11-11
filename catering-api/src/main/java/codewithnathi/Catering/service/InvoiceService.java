@@ -208,6 +208,8 @@ public class InvoiceService {
                 .numberOfGuests(booking != null ? booking.getNumberOfGuests() : null)
                 .distanceKm(booking != null ? booking.getDistanceFromVenue() : null)
                 .transportFee(booking != null ? booking.getTransportFee() : null)
+                .eventType(booking != null && booking.getEventType() != null
+                        ? booking.getEventType().name() : null)
                 .totalAmount(invoice.getTotalAmount())
                 .depositAmount(invoice.getDepositAmount())
                 .balanceDue(invoice.getBalanceDue())
