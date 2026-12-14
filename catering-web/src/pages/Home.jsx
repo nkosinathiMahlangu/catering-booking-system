@@ -10,8 +10,8 @@ const STEPS = [
 // Hardcoded team members. To use real photos, add image files under public/team/
 // and replace the avatar div with <img src="/team/thandiwe.jpg" alt="..." className="avatar-img" />.
 const TEAM = [
-  { name: 'Thandiwe Mokoena', role: 'Head Chef & Founder', initials: 'TM' },
-  { name: 'Sipho Dlamini', role: 'Operations Manager', initials: 'SD' },
+  { name: 'Nkosinathi Mahlangu', role: 'Head Chef & Founder', initials: 'TM' },
+  { name: 'Sidwell Maredi', role: 'Operations Manager', initials: 'SD' },
   { name: 'Naledi Khumalo', role: 'Event Coordinator', initials: 'NK' },
 ]
 
@@ -21,7 +21,7 @@ const TESTIMONIALS = [
     text: 'Tee Catering made our wedding unforgettable. The food was incredible and the team handled everything from setup to serving. Highly recommend!' },
   { name: 'Johan v.d. Merwe', event: 'Corporate event · Centurion', initials: 'JM', rating: 5,
     text: 'Professional service from start to finish. They catered for 120 guests and every plate was perfect. Will definitely use them again.' },
-  { name: 'Aisha Patel', event: 'Birthday party · Midrand', initials: 'AP', rating: 5,
+  { name: 'Angel Zulu', event: 'Birthday party · Midrand', initials: 'AP', rating: 5,
     text: 'Booking was so easy and the transport cost was clear from the start. The food was delicious and our guests are still talking about it.' },
 ]
 
