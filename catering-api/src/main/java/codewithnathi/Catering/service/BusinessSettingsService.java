@@ -24,6 +24,9 @@ import java.util.stream.Stream;
 @RequiredArgsConstructor
 public class BusinessSettingsService {
 
+    /** Fixed fallback brand name — the business name is not meant to be edited. */
+    private static final String DEFAULT_BUSINESS_NAME = "Tee Catering";
+
     private final BusinessSettingsRepository businessSettingsRepository;
     private final GeocodingService geocodingService;
 
@@ -52,11 +55,16 @@ public class BusinessSettingsService {
     public PublicBusinessSettings getPublicSettings() {
         return businessSettingsRepository.findSingle()
                 .map(s -> PublicBusinessSettings.builder()
-                        .businessName(s.getBusinessName())
+                        .businessName(StringUtils.hasText(s.getBusinessName())
+                                ? s.getBusinessName() : DEFAULT_BUSINESS_NAME)
+                        .address(s.getAddress())
+                        .city(s.getCity())
+                        .province(s.getProvince())
                         .freeRadiusKm(s.effectiveFreeRadiusKm())
                         .transportRatePerKm(s.effectiveRatePerKm())
                         .build())
                 .orElseGet(() -> PublicBusinessSettings.builder()
+                        .businessName(DEFAULT_BUSINESS_NAME)
                         .freeRadiusKm(BusinessSettings.DEFAULT_FREE_RADIUS_KM)
                         .transportRatePerKm(BusinessSettings.DEFAULT_RATE_PER_KM)
                         .build());
@@ -80,7 +88,13 @@ public class BusinessSettingsService {
         BusinessSettings settings = businessSettingsRepository.findSingle()
                 .orElseGet(BusinessSettings::new);
 
-        settings.setBusinessName(req.getBusinessName());
+        // Business name is fixed by decision: keep the stored name (default
+        // "Tee Catering") unless the request explicitly supplies one.
+        String businessName = StringUtils.hasText(req.getBusinessName())
+                ? req.getBusinessName().trim()
+                : (StringUtils.hasText(settings.getBusinessName())
+                        ? settings.getBusinessName() : DEFAULT_BUSINESS_NAME);
+        settings.setBusinessName(businessName);
         settings.setAddress(req.getAddress());
         settings.setCity(req.getCity());
         settings.setProvince(req.getProvince());

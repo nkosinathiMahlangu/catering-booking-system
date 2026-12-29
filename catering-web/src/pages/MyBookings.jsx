@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { useApi } from '../api/useApi'
 import { DataState, StatusBadge } from '../components/ui'
 import { formatDate, formatMoney, paymentStatusOf } from '../utils/format'
+import { eventTypeText } from '../utils/eventTypes'
 
 export default function MyBookings() {
   const state = useApi('/api/bookings')
@@ -13,13 +14,14 @@ export default function MyBookings() {
           <div className="table-wrap">
             <table>
               <thead>
-                <tr><th>#</th><th>Package</th><th>Event date</th><th>Guests</th><th>Total</th><th>Status</th><th>Payment</th></tr>
+                <tr><th>#</th><th>Package</th><th>Event type</th><th>Event date</th><th>Guests</th><th>Total</th><th>Status</th><th>Payment</th></tr>
               </thead>
               <tbody>
                 {[...list].sort((a, b) => b.id - a.id).map((b) => (
                   <tr key={b.id}>
                     <td><Link to={`/bookings/${b.id}`}>#{b.id}</Link></td>
                     <td>{b.packageName}</td>
+                    <td>{eventTypeText(b.eventType, b.eventTypeDetail)}</td>
                     <td>{formatDate(b.eventDate)}</td>
                     <td>{b.numberOfGuests}</td>
                     <td>{formatMoney(b.totalPrice)}</td>

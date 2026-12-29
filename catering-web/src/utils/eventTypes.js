@@ -14,3 +14,9 @@ export const EVENT_TYPES = [
 export function eventTypeLabel(value) {
   return EVENT_TYPES.find((t) => t.value === value)?.label ?? value ?? '—'
 }
+
+// Label for display, using the free-text detail when the type is OTHER.
+export function eventTypeText(value, detail) {
+  if (value === 'OTHER' && detail && detail.trim()) return detail.trim()
+  return eventTypeLabel(value)
+}

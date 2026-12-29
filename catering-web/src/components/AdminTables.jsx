@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { formatDate, formatMoney } from '../utils/format'
+import { formatDate, formatDateTime, formatMoney } from '../utils/format'
+import { eventTypeText } from '../utils/eventTypes'
 import { InvoiceTypeLabel } from './BookingParts'
 import { StatusBadge } from './ui'
 
@@ -9,8 +10,8 @@ export function AdminBookingsTable({ bookings }) {
       <table>
         <thead>
           <tr>
-            <th>#</th><th>Client</th><th>Email</th><th>Package</th><th>Event date</th><th>Guests</th>
-            <th>Total</th><th>Transport</th><th>Status</th><th>Payment</th><th>Balance</th><th>Refund</th>
+            <th>#</th><th>Client</th><th>Email</th><th>Package</th><th>Event type</th><th>Event date</th><th>Guests</th>
+            <th>Total</th><th>Transport</th><th>Status</th><th>Payment</th><th>Balance</th><th>Refund</th><th>Created</th>
           </tr>
         </thead>
         <tbody>
@@ -20,6 +21,7 @@ export function AdminBookingsTable({ bookings }) {
               <td>{b.clientName} {b.clientSurname}</td>
               <td>{b.clientEmail}</td>
               <td>{b.packageName}</td>
+              <td>{eventTypeText(b.eventType, b.eventTypeDetail)}</td>
               <td>{formatDate(b.eventDate)}</td>
               <td>{b.numberOfGuests}</td>
               <td>{formatMoney(b.totalPrice)}</td>
@@ -28,6 +30,7 @@ export function AdminBookingsTable({ bookings }) {
               <td><StatusBadge status={b.paymentStatus} /></td>
               <td>{formatMoney(b.balanceDue)}</td>
               <td>{formatMoney(b.refundAmount)}</td>
+              <td>{formatDateTime(b.createdAt)}</td>
             </tr>
           ))}
         </tbody>

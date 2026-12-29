@@ -6,7 +6,7 @@ import { useBusinessSettings, transportHint } from '../api/useBusinessSettings'
 import { Breakdown, PayActions } from '../components/BookingParts'
 import { Button, DataState, ErrorAlert, StatusBadge } from '../components/ui'
 import { formatDate, formatMoney, todayPlus } from '../utils/format'
-import { EVENT_TYPES } from '../utils/eventTypes'
+import { EVENT_TYPES, eventTypeText } from '../utils/eventTypes'
 
 export default function BookingForm() {
   const { packageId } = useParams()
@@ -23,7 +23,7 @@ function Form({ pkg }) {
   // Business rule: event must be >= 5 days away.
   const [minDate] = useState(() => todayPlus(5))
   const settings = useBusinessSettings()
-  const [form, setForm] = useState({ eventType: '', eventDate: '', numberOfGuests: 50, venueAddress: '', venueCity: '', venueProvince: '' })
+  const [form, setForm] = useState({ eventType: '', eventTypeDetail: '', eventDate: '', numberOfGuests: 50, venueAddress: '', venueCity: '', venueProvince: '' })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
   const [booking, setBooking] = useState(null)
@@ -39,6 +39,7 @@ function Form({ pkg }) {
     const body = {
       packageId: pkg.id,
       eventType: form.eventType,
+      eventTypeDetail: form.eventType === 'OTHER' ? form.eventTypeDetail.trim() : undefined,
       eventDate: form.eventDate,
       numberOfGuests: guests,
       venueAddress: form.venueAddress.trim(),
@@ -72,11 +73,30 @@ function Form({ pkg }) {
         Number of guests
         <input type="number" required min="1" step="1" value={form.numberOfGuests} onChange={set('numberOfGuests')} />
       </label>
+      <label>
+        Event type
+        <select required value={form.eventType} onChange={set('eventType')}>
+          <option value="" disabled>Select the kind of event</option>
+          {EVENT_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+        </select>
+      </label>
+      <p className="small muted">We ask so our team can dress appropriately for your occasion.</p>
+      {form.eventType === 'OTHER' && (
+        <label>
+          Describe the event
+          <input
+            required
+            value={form.eventTypeDetail}
+            onChange={set('eventTypeDetail')}
+            placeholder="e.g. baby shower, anniversary, cultural celebration"
+          />
+        </label>
+      )}
       <fieldset>
         <legend>Venue</legend>
-        <label>Street address<input value={form.venueAddress} onChange={set('venueAddress')} autoComplete="street-address" /></label>
-        <label>City<input value={form.venueCity} onChange={set('venueCity')} /></label>
-        <label>Province<input value={form.venueProvince} onChange={set('venueProvince')} /></label>
+        <label>Street address<input required value={form.venueAddress} onChange={set('venueAddress')} autoComplete="street-address" /></label>
+        <label>City<input required value={form.venueCity} onChange={set('venueCity')} /></label>
+        <label>Province<input required value={form.venueProvince} onChange={set('venueProvince')} /></label>
         <p className="small muted">We look up the venue address to work out transport: {transportHint(settings.data)} (straight-line distance).</p>
       </fieldset>
       <div className="preview" aria-live="polite">
@@ -104,7 +124,7 @@ function Result({ initial }) {
   return (
     <div className="card">
       <h2 className="card-title">Booking #{booking.id} created</h2>
-      <p>{booking.packageName} on <strong>{formatDate(booking.eventDate)}</strong> <StatusBadge status={booking.status} /></p>
+      <p>{booking.packageName} · {eventTypeText(booking.eventType, booking.eventTypeDetail)} on <strong>{formatDate(booking.eventDate)}</strong> <StatusBadge status={booking.status} /></p>
       <Breakdown booking={booking} />
       <p className="muted small">Pay the deposit to confirm your booking.</p>
       <ErrorAlert error={error} />

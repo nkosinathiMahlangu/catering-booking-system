@@ -122,7 +122,8 @@ public class InvoicePdfGenerator {
             summary.setWidthPercentage(100);
             summary.setWidths(new float[]{50, 50});
             summary.addCell(labelCell("Package", pkg != null ? safe(pkg.getPackageName()) : "—"));
-            summary.addCell(labelCell("Event type", booking != null ? eventTypeText(booking.getEventType()) : "—"));
+            summary.addCell(labelCell("Event type", booking != null
+                    ? eventTypeText(booking.getEventType(), booking.getEventTypeDetail()) : "—"));
             summary.addCell(labelCell("Event Date", booking != null ? fmt(booking.getEventDate()) : "—"));
             summary.addCell(labelCell("Number of Guests", booking != null ? String.valueOf(booking.getNumberOfGuests()) : "—"));
             summary.addCell(labelCell("Distance from base", booking != null && booking.getDistanceFromVenue() != null
@@ -311,7 +312,10 @@ public class InvoicePdfGenerator {
         };
     }
 
-    private String eventTypeText(EventType type) {
+    private String eventTypeText(EventType type, String detail) {
+        if (type == EventType.OTHER && detail != null && !detail.isBlank()) {
+            return detail.trim();
+        }
         if (type == null) return "—";
         return switch (type) {
             case WEDDING -> "Wedding";

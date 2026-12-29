@@ -24,6 +24,9 @@ public class BookingRequest {
     @NotNull
     private EventType eventType;
 
+    /** Optional free text describing the event when {@link #eventType} is OTHER. */
+    private String eventTypeDetail;
+
     @NotNull
     @Future
     private LocalDate eventDate;

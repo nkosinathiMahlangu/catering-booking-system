@@ -5,6 +5,7 @@ import { InvoiceTypeLabel } from '../components/BookingParts'
 import { Logo } from '../components/Layout'
 import { Button, DataState } from '../components/ui'
 import { formatDate, formatMoney } from '../utils/format'
+import { eventTypeText } from '../utils/eventTypes'
 
 // Invoice view with a Download PDF button (server-side generated) plus the
 // customer and venue details captured on the booking.
@@ -59,6 +60,7 @@ export default function InvoiceView() {
                 <div><dt>Invoice date</dt><dd>{formatDate(inv.invoiceDate)}</dd></div>
                 <div><dt>Booking</dt><dd>#{inv.bookingId}</dd></div>
                 <div><dt>Event date</dt><dd>{formatDate(inv.eventDate)}</dd></div>
+                {inv.eventType && <div><dt>Event type</dt><dd>{eventTypeText(inv.eventType, inv.eventTypeDetail)}</dd></div>}
                 {inv.packageName && <div><dt>Package</dt><dd>{inv.packageName}</dd></div>}
                 {inv.numberOfGuests != null && <div><dt>Guests</dt><dd>{inv.numberOfGuests}</dd></div>}
                 {inv.distanceKm != null && (

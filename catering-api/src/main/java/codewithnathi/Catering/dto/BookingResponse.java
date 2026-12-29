@@ -30,6 +30,7 @@ public class BookingResponse {
     private String venueCity;
     private String venueProvince;
     private String eventType;
+    private String eventTypeDetail;
     private String status;
     private LocalDate cancellationDate;
     private LocalDateTime createdAt;

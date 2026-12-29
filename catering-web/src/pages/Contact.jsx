@@ -1,9 +1,14 @@
 import { Link } from 'react-router-dom'
-import { business, mapsUrl } from '../config/business'
+import { useBusinessSettings } from '../api/useBusinessSettings'
+import { business, settingsAddressLines, settingsMapsUrl } from '../config/business'
 
 // Contact details only. There is deliberately no message form: it would need a
 // backend endpoint, so people are pointed at email, phone or a visit instead.
+// The address shown is whatever the admin saved in business settings.
 export default function Contact() {
+  const settings = useBusinessSettings()
+  const lines = settingsAddressLines(settings.data)
+  const mapLink = settingsMapsUrl(settings.data)
   return (
     <div className="container section">
       <h1 className="section-title">Contact us</h1>
@@ -15,11 +20,11 @@ export default function Contact() {
         <article className="card">
           <h2 className="card-title">Visit us</h2>
           <address className="contact-address">
-            {business.addressLines.map((line) => (
+            {lines.map((line) => (
               <span key={line}>{line}</span>
             ))}
           </address>
-          <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
+          <a href={mapLink} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
             Open in Google Maps
           </a>
         </article>

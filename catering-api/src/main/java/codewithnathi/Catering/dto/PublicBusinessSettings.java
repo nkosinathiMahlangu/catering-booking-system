@@ -8,9 +8,9 @@ import lombok.NoArgsConstructor;
 import java.math.BigDecimal;
 
 /**
- * Public-facing projection of the business settings, exposing only the fields a
- * customer-facing page needs: the business name and the transport pricing rules.
- * Coordinates and the full address are deliberately excluded.
+ * Public-facing projection of the business settings: the fields customer-facing
+ * pages need — business name, the address shown on Contact Us / the footer, and
+ * the transport pricing rules. Coordinates are deliberately excluded.
  */
 @Data
 @Builder
@@ -19,6 +19,9 @@ import java.math.BigDecimal;
 public class PublicBusinessSettings {
 
     private String businessName;
+    private String address;
+    private String city;
+    private String province;
     private Double freeRadiusKm;
     private BigDecimal transportRatePerKm;
 }

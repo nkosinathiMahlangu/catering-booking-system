@@ -86,7 +86,7 @@ export function CancelPolicy() {
     <ul className="policy-list">
       <li><strong>More than 4 days before the event:</strong> if only the deposit was paid it is refunded in full; if fully paid the full amount is refunded.</li>
       <li><strong>4 days or fewer before the event:</strong> the deposit is forfeited (non-refundable). If fully paid, only the balance is refunded.</li>
-      <li>A booking with no payment made more than 4 days ahead cannot be cancelled (nothing to refund).</li>
+      <li>A booking with no payment made can always be cancelled — there is simply nothing to refund.</li>
     </ul>
   )
 }

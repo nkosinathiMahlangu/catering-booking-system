@@ -210,6 +210,7 @@ public class InvoiceService {
                 .transportFee(booking != null ? booking.getTransportFee() : null)
                 .eventType(booking != null && booking.getEventType() != null
                         ? booking.getEventType().name() : null)
+                .eventTypeDetail(booking != null ? booking.getEventTypeDetail() : null)
                 .totalAmount(invoice.getTotalAmount())
                 .depositAmount(invoice.getDepositAmount())
                 .balanceDue(invoice.getBalanceDue())

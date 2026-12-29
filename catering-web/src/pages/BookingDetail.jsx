@@ -4,6 +4,7 @@ import { useApi } from '../api/useApi'
 import { Breakdown, CancelModal, InvoiceList, PayActions } from '../components/BookingParts'
 import { Alert, Button, DataState, StatusBadge } from '../components/ui'
 import { formatDate, formatMoney, paymentStatusOf } from '../utils/format'
+import { eventTypeText } from '../utils/eventTypes'
 
 export default function BookingDetail() {
   const { id } = useParams()
@@ -34,8 +35,13 @@ export default function BookingDetail() {
             <div className="card">
               <h2 className="card-title">{b.packageName}</h2>
               <p>
-                Event: <strong>{formatDate(b.eventDate)}</strong> &middot; Booked: {formatDate(b.bookingDate)} &middot; {b.numberOfGuests} guests
+                Event: <strong>{formatDate(b.eventDate)}</strong> &middot; {eventTypeText(b.eventType, b.eventTypeDetail)} &middot; Booked: {formatDate(b.bookingDate)} &middot; {b.numberOfGuests} guests
               </p>
+              {(b.venueAddress || b.venueCity || b.venueProvince) && (
+                <p className="muted">
+                  Venue: {[b.venueAddress, b.venueCity, b.venueProvince].filter(Boolean).join(', ')}
+                </p>
+              )}
               <p>
                 <StatusBadge status={b.status} /> <StatusBadge status={paymentStatusOf(b.payment)} />
               </p>

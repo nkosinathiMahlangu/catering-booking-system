@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
-import { business } from '../config/business'
+import { useBusinessSettings, transportHint } from '../api/useBusinessSettings'
+import { business, settingsAddressLines } from '../config/business'
 import logoUrl from '../assets/tee_catering_logo_trimmed.png'
 
 export function Logo() {
@@ -34,11 +35,11 @@ function Header() {
         <nav id="main-nav" className={`main-nav ${open ? 'open' : ''}`} aria-label="Main">
           <NavLink to="/packages" onClick={close}>Packages</NavLink>
           <NavLink to="/contact" onClick={close}>Contact</NavLink>
-          {user && !isAdmin && <NavLink to="/bookings" onClick={close}>My bookings</NavLink>}
-          {isAdmin && <NavLink to="/admin" onClick={close}>Admin</NavLink>}
           {user ? (
             <>
-              <span className="nav-user">Hi, {user.name}</span>
+              <span className="nav-user">{greeting()}, {user.name}</span>
+              {!isAdmin && <NavLink to="/bookings" onClick={close}>My bookings</NavLink>}
+              {isAdmin && <NavLink to="/admin" onClick={close}>Admin</NavLink>}
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
@@ -63,7 +64,16 @@ function Header() {
   )
 }
 
+// Time-of-day greeting so the signed-in user is clearly recognised.
+function greeting() {
+  const h = new Date().getHours()
+  if (h < 12) return 'Good morning'
+  if (h < 18) return 'Good afternoon'
+  return 'Good evening'
+}
+
 function Footer() {
+  const settings = useBusinessSettings()
   return (
     <footer className="site-footer">
       <div className="container footer-grid">
@@ -83,7 +93,7 @@ function Footer() {
         <div>
           <h3>Contact</h3>
           <address className="footer-address">
-            {business.addressLines.map((line) => (
+            {settingsAddressLines(settings.data).map((line) => (
               <span key={line}>{line}</span>
             ))}
           </address>
@@ -97,7 +107,7 @@ function Footer() {
           <ul>
             <li>Book at least 5 days ahead</li>
             <li>50% deposit confirms your date</li>
-            <li>First 15 km of travel is free</li>
+            <li>Travel: {transportHint(settings.data)}</li>
           </ul>
         </div>
       </div>

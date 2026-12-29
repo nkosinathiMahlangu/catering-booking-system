@@ -9,6 +9,7 @@ import codewithnathi.Catering.entity.CateringPackage;
 import codewithnathi.Catering.entity.Payment;
 import codewithnathi.Catering.entity.User;
 import codewithnathi.Catering.enums.BookingStatus;
+import codewithnathi.Catering.enums.EventType;
 import codewithnathi.Catering.enums.Role;
 import codewithnathi.Catering.exception.BookingNotAllowedException;
 import codewithnathi.Catering.exception.CancellationNotAllowedException;
@@ -138,6 +139,7 @@ public class BookingService {
                 .venueCity(req.getVenueCity())
                 .venueProvince(req.getVenueProvince())
                 .eventType(req.getEventType())
+                .eventTypeDetail(req.getEventType() == EventType.OTHER ? req.getEventTypeDetail() : null)
                 .status(BookingStatus.PENDING)
                 .build();
         booking = bookingRepository.save(booking);
@@ -387,6 +389,7 @@ public class BookingService {
                 .venueCity(booking.getVenueCity())
                 .venueProvince(booking.getVenueProvince())
                 .eventType(booking.getEventType() != null ? booking.getEventType().name() : null)
+                .eventTypeDetail(booking.getEventTypeDetail())
                 .status(booking.getStatus().name())
                 .cancellationDate(booking.getCancellationDate())
                 .createdAt(booking.getCreatedAt())

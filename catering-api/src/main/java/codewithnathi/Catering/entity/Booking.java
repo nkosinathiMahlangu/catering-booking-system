@@ -72,6 +72,9 @@ public class Booking {
     @Enumerated(EnumType.STRING)
     private EventType eventType;
 
+    /** Free-text description of the event when the type is OTHER (e.g. "baby shower"). */
+    private String eventTypeDetail;
+
     @Enumerated(EnumType.STRING)
     private BookingStatus status;
 

@@ -26,6 +26,7 @@ public class AdminBookingView {
     private String clientEmail;
     private String packageName;
     private EventType eventType;
+    private String eventTypeDetail;
     private LocalDate eventDate;
     private LocalDate bookingDate;
     private int numberOfGuests;

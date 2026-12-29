@@ -5,9 +5,9 @@ spring:
   profiles:
     default: local
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/catering}
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/cateringdb}
     username: ${DB_USERNAME:postgres}
-    password: ${DB_PASSWORD:20021609}
+    password: ${DB_PASSWORD:}
   jpa:
     hibernate:
       ddl-auto: update

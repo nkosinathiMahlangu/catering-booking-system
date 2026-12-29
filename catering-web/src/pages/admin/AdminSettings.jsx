@@ -3,6 +3,9 @@ import { api } from '../../api/client'
 import { useApi } from '../../api/useApi'
 import { Alert, Button, ErrorAlert, Spinner } from '../../components/ui'
 
+// The business NAME is fixed ("Tee Catering") by decision: only the address and
+// transport pricing are editable here. The contact page, footer and geocode all
+// follow whatever address is saved.
 export default function AdminSettings() {
   const state = useApi('/api/admin/business-settings')
   if (state.loading) return <Spinner />
@@ -14,7 +17,6 @@ export default function AdminSettings() {
 
 function SettingsForm({ initial }) {
   const [form, setForm] = useState({
-    businessName: initial?.businessName ?? '',
     address: initial?.address ?? '',
     city: initial?.city ?? '',
     province: initial?.province ?? '',
@@ -23,7 +25,6 @@ function SettingsForm({ initial }) {
   })
   // Remember the initial address so we only re-geocode when it actually changes.
   const initialAddress = {
-    businessName: initial?.businessName ?? '',
     address: initial?.address ?? '',
     city: initial?.city ?? '',
     province: initial?.province ?? '',
@@ -42,13 +43,12 @@ function SettingsForm({ initial }) {
     try {
       // 1. Only re-save the address if it actually changed — re-saving re-geocodes,
       //    which is slow and can fail on rate limits. Price-only changes skip it.
-      const addressChanged = ['businessName', 'address', 'city', 'province'].some(
+      const addressChanged = ['address', 'city', 'province'].some(
         (k) => form[k] !== initialAddress[k],
       )
       let result = saved
       if (addressChanged) {
         result = await api.put('/api/admin/business-settings', {
-          businessName: form.businessName,
           address: form.address,
           city: form.city,
           province: form.province,
@@ -72,12 +72,13 @@ function SettingsForm({ initial }) {
     <div className="narrow-left">
       <Alert type="info">
         Customers cannot create bookings until the business address is set: transport is measured from it.
+        The Contact Us page and footer always show the address saved here.
       </Alert>
       <form onSubmit={submit} className="card form">
         <ErrorAlert error={error} />
         {ok && <Alert type="success">{ok}</Alert>}
         <h2 className="card-title">Business location</h2>
-        <label>Business name<input required value={form.businessName} onChange={set('businessName')} /></label>
+        <p className="muted small">Business name: <strong>{saved?.businessName || 'Tee Catering'}</strong></p>
         <label>Street address<input required value={form.address} onChange={set('address')} /></label>
         <label>City<input required value={form.city} onChange={set('city')} /></label>
         <label>Province<input required value={form.province} onChange={set('province')} /></label>

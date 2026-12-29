@@ -48,6 +48,7 @@ public class InvoiceResponse {
 
     /** The kind of event, shown on the invoice so staff and client are aligned. */
     private String eventType;
+    private String eventTypeDetail;
 
     private BigDecimal totalAmount;
     private BigDecimal depositAmount;
